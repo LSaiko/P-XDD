@@ -28,6 +28,18 @@ most affected: validation periapical images all come from one source
 class in general. This protocol was not declared before the run; for any run
 after this one it must be written here first.
 
+**Data leakage found (2026-12-11).** Roboflow exports several augmented copies
+of each original image, and the copies share the part of the file name before
+`.rf.`. Grouping by that name, 2,677 of the 4,963 validation images (54%, all
+from `dental-xray-analysis-zfuqf`, the only source with caries and periapical
+labels) have an original that is also in the training set; a pixel comparison of
+60 of them confirmed they are the same X-ray. So the caries and periapical
+numbers above, and the same numbers for the baseline, are inflated by
+memorisation and should not be quoted as real accuracy. The calculus sources
+(`calculus-detection1`, `teeth-calculus`) have no overlap, so calculus
+0.737 is the trustworthy figure. A clean re-split is needed before any new
+number is believed.
+
 **Weights.** `runs/detect/fast/weights/best.pt` (52 MB, git-ignored like all
 `.pt` files). `models/best.pt` is still the older baseline; copy the new file
 over it to serve the Phase 2b model.

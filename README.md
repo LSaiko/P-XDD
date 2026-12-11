@@ -9,8 +9,9 @@ preprocessing, plus a Gradio demo.
 
 **Status: in progress.** Trained locally on an RTX 5060, but weights are not
 committed (`*.pt` is git-ignored), so `/predict` needs a `models/best.pt` you
-supply. Current best model, scored on the validation set (no separate test
-set yet, so slightly optimistic):
+supply. Current best model, scored on the validation set. **Caries and periapical
+scores are inflated** (about half of the validation images are copies of training
+images); only calculus is trustworthy. See Changelog.md:
 
 | Class | mAP50 |
 |---|---|
