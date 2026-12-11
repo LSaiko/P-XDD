@@ -2,6 +2,36 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Phase 2b results (recorded after the fact)
+
+The Phase 2b run (`python train.py`, output in `runs/detect/fast`) finished on
+2026-12-08 but was never written up. It hit the 8-hour cap after 31 epochs
+(about 28,900 s), so it was cut off by `time=8`, not by early stopping.
+
+| Class | Baseline mAP50 (train9) | Phase 2b mAP50 | Phase 2b precision / recall |
+|---|---|---|---|
+| all | 0.384 | **0.488** | 0.584 / 0.504 |
+| caries | 0.230 | 0.325 | 0.596 / 0.323 |
+| calculus | 0.704 | 0.737 | 0.682 / 0.709 |
+| periapical_lesion | 0.228 | 0.401 | 0.473 / 0.481 |
+
+mAP50-95 for all classes: 0.240 (baseline 0.182). Per-class numbers come from
+re-running validation on `runs/detect/fast/weights/best.pt` at imgsz 1024 over
+the 4,963 validation images (7,991 boxes).
+
+**How far to trust these numbers.** The protocol was: same validation set as the
+baseline, best epoch picked by validation mAP50. That means the checkpoint was
+chosen on the same images it is scored on, and there is no separate test set,
+so the true score on new X-rays is probably somewhat lower. Periapical is the
+most affected: validation periapical images all come from one source
+(`dental-xray-analysis-zfuqf`), so that number measures one source, not the
+class in general. This protocol was not declared before the run; for any run
+after this one it must be written here first.
+
+**Weights.** `runs/detect/fast/weights/best.pt` (52 MB, git-ignored like all
+`.pt` files). `models/best.pt` is still the older baseline; copy the new file
+over it to serve the Phase 2b model.
+
 ## 2026-12-11 — Repo tidy-up
 
 - Renamed `overview_archetecture.md` to `overview_architecture.md` and fixed references (`CLAUDE.md`, `train.py`).

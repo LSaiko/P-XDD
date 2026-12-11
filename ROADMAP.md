@@ -23,7 +23,11 @@ set to `epochs=30, batch=2, workers=0` (batch/workers forced down by an
 8GB GPU + Windows spawn issues — see git history on `train.py` for the
 full debugging trail if it acts up again).
 
-**Next when resuming:** re-run longer (closer to the original 100 epochs)
+**Phase 2b (2026-12-08):** fine-tune on a rebalanced list reached mAP50 0.488
+(see Changelog.md). Biggest remaining gap: caries recall 0.32. No held-out
+test set yet.
+
+**Next when resuming (written before Phase 2b):** re-run longer (closer to the original 100 epochs)
 now that the pipeline's proven sound, and look at why caries/periapical
 recall is so low before trusting it — leading theory is the 65% background
 image rate (images with only out-of-scope classes like crown/filling that
