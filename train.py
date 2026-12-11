@@ -1,7 +1,7 @@
 """Phase 2b training: fine-tune the baseline on a smaller, rebalanced image list.
 
 Run with:  python train.py
-See Changelog.md and overview_archetecture.md for why each setting is what it is.
+See Changelog.md and overview_architecture.md for why each setting is what it is.
 """
 import random
 from pathlib import Path

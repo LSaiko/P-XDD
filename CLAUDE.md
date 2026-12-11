@@ -1,6 +1,6 @@
 # CLAUDE.md — P-XDD
 
-YOLOv8 detector for dental X-ray pathology (classes: `caries`, `calculus`, `periapical_lesion`), served by FastAPI with CLAHE preprocessing, plus a Gradio demo. Research/portfolio project; not a medical device. See `README.md`, `ROADMAP.md`, `WORKFLOW.md`, `DATA_SOURCES.md`, `Changelog.md`, `overview_archetecture.md`.
+YOLOv8 detector for dental X-ray pathology (classes: `caries`, `calculus`, `periapical_lesion`), served by FastAPI with CLAHE preprocessing, plus a Gradio demo. Research/portfolio project; not a medical device. See `README.md`, `ROADMAP.md`, `WORKFLOW.md`, `DATA_SOURCES.md`, `Changelog.md`, `overview_architecture.md`.
 
 ## Claude role
 Maintainer / experiment assistant. No runtime Claude or LLM call exists in this repo.
@@ -44,4 +44,4 @@ No linter is configured. Dependabot updates pip and GitHub Actions weekly.
 Branch off `main`, no direct pushes; CI (pytest + docker health check) must pass; report per-class mAP50 when dropping in new weights.
 
 ## Known doc drift
-`README.md` still says "scaffold only, no trained weights yet" although a Phase 2 baseline exists. `Changelog.md` and `overview_archetecture.md` (typo in filename) are kept as-is.
+`README.md` still says "scaffold only, no trained weights yet" although a Phase 2 baseline exists. The architecture doc was renamed from the misspelled `overview_archetecture.md` to `overview_architecture.md`.

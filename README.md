@@ -1,10 +1,13 @@
 # Dental X-ray Pathology Detection
 
+[![CI](https://github.com/LSaiko/P-XDD/actions/workflows/ci.yml/badge.svg)](https://github.com/LSaiko/P-XDD/actions/workflows/ci.yml)
+![Status: in progress](https://img.shields.io/badge/status-in%20progress%20%2F%20scaffold-orange)
+
 YOLOv8-based detector for **caries**, **calculus**, and **periapical lesions**
 in dental panoramic X-rays, served over a FastAPI endpoint with CLAHE
 preprocessing, plus a Gradio demo.
 
-**Status:** scaffold only — no trained weights yet. `/predict` needs a real
+**Status: in progress / scaffold.** No trained weights are shipped in this repo. `/predict` needs a real
 `models/best.pt` to return meaningful detections. See [ROADMAP.md](ROADMAP.md).
 
 ## Quickstart
