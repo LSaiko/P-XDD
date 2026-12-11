@@ -2,6 +2,12 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Repo tidy-up
+
+- Renamed `overview_archetecture.md` to `overview_architecture.md` and fixed references (`CLAUDE.md`, `train.py`).
+- Removed stray `New Text Document.txt`.
+- README: CI badge and explicit "in progress / scaffold" status.
+
 ## 2026-12-06 — Faster training (Phase 2b)
 
 **Problem.** The Phase 2 baseline took about 22.7 hours for 30 epochs (about 45
