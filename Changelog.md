@@ -2,6 +2,34 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Phase 3 protocol (declared BEFORE training)
+
+**Why.** Phase 2 numbers are inflated by train/val leakage (see below). Goal: a
+trustworthy score, plus better caries recall.
+
+**Protocol (fixed now; changing it after seeing results invalidates the run).**
+
+1. **Re-split by original image.** `python split.py` pools old train+val, groups files
+   by the name before `.rf.`, and assigns each group to train/val/test (80/10/10)
+   by an MD5 hash of that name. No original appears in two splits. Counts
+   (images): train 23,580 / val 2,871 / test 3,060. Test contains 329 caries,
+   403 calculus and 491 periapical images.
+2. **Start from pretrained `yolov8m.pt` (COCO).** Phase 2 weights saw the new
+   val/test images, so they cannot be reused.
+3. **Caries weighting = oversampling.** Caries images are listed 3 times per
+   epoch (was 2). Ultralytics has no per-class loss weights; this is the
+   substitute. The old special case for periapical is dropped because the Kaggle
+   periapical source now appears in val and test. 10% of empty images kept.
+   Train list: 14,357 entries.
+4. **Settings.** imgsz 1024, batch 4, workers 0, `time=8` hours, patience 20.
+   Expect only about 25 epochs from pretrained COCO in 8 hours.
+5. **Checkpoint choice** uses val mAP50 (`best.pt`). The **test split is scored
+   once** with `python evaluate_test.py` after training, and never used to tune.
+6. **Reported:** test mAP50 (primary), mAP50-95, precision and recall, per class
+   and overall. Caries recall is the figure to watch (Phase 2: 0.32, inflated).
+7. **Success is not a target number.** Whatever the test score is gets
+   recorded as is.
+
 ## 2026-12-11 — Phase 2b results (recorded after the fact)
 
 The Phase 2b run (`python train.py`, output in `runs/detect/fast`) finished on
