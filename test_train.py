@@ -16,11 +16,11 @@ def test_build_train_list(tmp_path):
         paths.append(imgs / name)
         (labels / name.replace(".jpg", ".txt")).write_text(label + "\n")
 
-    out = [Path(p).name for p in build_train_list(paths)]
+    out = [Path(p).name for p in build_train_list(paths, keep_empty=0.1)]
     assert out.count("calc.jpg") == 1 and out.count("per.jpg") == 1
     assert out.count("car.jpg") == 3  # caries oversampled x3
     assert 3 <= sum(n.startswith("bg") for n in out) <= 20  # ~10% of 100
-    assert out == [Path(p).name for p in build_train_list(paths)]  # deterministic
+    assert out == [Path(p).name for p in build_train_list(paths, keep_empty=0.1)]  # deterministic
 
 
 def test_split_keeps_augmented_copies_together():

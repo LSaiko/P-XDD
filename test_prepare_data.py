@@ -68,3 +68,19 @@ def test_remap_and_copy_drops_unmapped_classes_and_remaps_ids(tmp_path, monkeypa
 
     val_label = tmp_path / "merged" / "labels" / "val" / "fake-source_c.txt"
     assert val_label.read_text().splitlines() == ["0 0.3 0.5 0.2 0.4"]
+
+
+def test_two_point_outlines_in_a_segmentation_export_are_dropped(tmp_path, monkeypatch):
+    src = tmp_path / "seg"
+    for sub in ("images", "labels"):
+        (src / "train" / sub).mkdir(parents=True)
+    (src / "data.yaml").write_text("names: [Caries]\n")
+    (src / "train" / "images" / "a.jpg").write_bytes(b"x")
+    polygon = "0 0.2 0.3 0.4 0.3 0.4 0.7 0.2 0.7"
+    (src / "train" / "labels" / "a.txt").write_text(
+        f"{polygon}\n{polygon}\n0 0.33 0.45 0.33 0.46\n"  # last line: 2 points, not a box
+    )
+    monkeypatch.setattr(prepare_data, "OUT_DIR", tmp_path / "out")
+    counts = Counter()
+    prepare_data.remap_and_copy(src, counts)
+    assert counts["caries"] == 2
