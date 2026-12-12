@@ -2,6 +2,22 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-12 — Phase 4 test results
+
+Held-out test split (609 X-rays), scored once, following the protocol below.
+Training stopped early after 37 epochs (4.2 hours; no val improvement for 20
+epochs); `best.pt` is epoch 17.
+
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| all | 0.416 | 0.248 | **0.247** | 0.089 |
+| caries | 0.452 | 0.367 | 0.366 | 0.138 |
+| periapical_lesion | 0.380 | 0.129 | 0.128 | 0.040 |
+
+This is the first P-XDD score without known train/test duplicates. It is low:
+about 6 in 10 caries lesions and 9 in 10 periapical lesions are missed. It is not
+comparable with earlier numbers (different data and classes).
+
 ## 2026-12-11 — Phase 4 protocol (declared BEFORE training)
 
 **Scope change.** The model now detects **caries and periapical lesions** on

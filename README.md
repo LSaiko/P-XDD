@@ -7,12 +7,20 @@ YOLOv8-based detector for **caries**, **calculus**, and **periapical lesions**
 in dental panoramic X-rays, served over a FastAPI endpoint with CLAHE
 preprocessing, plus a Gradio demo.
 
-**Status: in progress. No trustworthy accuracy figure yet.** A content check
-found that the data contains duplicate images under different names, so 73% of
-the latest test images also appear (near-identically) in training. Earlier
-validation scores were inflated the same way. The calculus class comes from
-colour photographs, not X-rays. Weights are not committed (`*.pt` is
-git-ignored); `/predict` needs a `models/best.pt` you supply.
+**Status: in progress (research prototype, not usable for diagnosis).**
+Detects caries and periapical lesions on dental X-rays; calculus was dropped
+because its data was colour photos. Test results on 609 X-rays with no known
+duplicates in training (YOLOv8m):
+
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| all | 0.416 | 0.248 | **0.247** | 0.089 |
+| caries | 0.452 | 0.367 | 0.366 | 0.138 |
+| periapical_lesion | 0.380 | 0.129 | 0.128 | 0.040 |
+
+Earlier, higher scores came from duplicate images in both training and testing.
+Weights are not committed (`*.pt` is git-ignored); `/predict` needs a
+`models/best.pt` you supply.
 
 Full history in [Changelog.md](Changelog.md); next steps in [ROADMAP.md](ROADMAP.md).
 
