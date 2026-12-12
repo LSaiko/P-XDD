@@ -7,8 +7,20 @@ YOLOv8-based detector for **caries**, **calculus**, and **periapical lesions**
 in dental panoramic X-rays, served over a FastAPI endpoint with CLAHE
 preprocessing, plus a Gradio demo.
 
-**Status: in progress / scaffold.** No trained weights are shipped in this repo. `/predict` needs a real
-`models/best.pt` to return meaningful detections. See [ROADMAP.md](ROADMAP.md).
+**Status: in progress.** Trained locally on an RTX 5060, but weights are not
+committed (`*.pt` is git-ignored), so `/predict` needs a `models/best.pt` you
+supply. Current best model, scored on the validation set. **Caries and periapical
+scores are inflated** (about half of the validation images are copies of training
+images); only calculus is trustworthy. See Changelog.md:
+
+| Class | mAP50 |
+|---|---|
+| all | 0.488 |
+| caries | 0.325 |
+| calculus | 0.737 |
+| periapical_lesion | 0.401 |
+
+Full history in [Changelog.md](Changelog.md); next steps in [ROADMAP.md](ROADMAP.md).
 
 ## Quickstart
 

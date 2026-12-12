@@ -41,6 +41,16 @@ listed twice is shown twice per epoch. Then the model is fine-tuned from the
 baseline weights at 1024px, batch 4, for up to 8 hours with early stopping.
 Changelog.md explains why each number was chosen.
 
+## Results so far
+
+| Run | Weights | mAP50 (all) | caries | calculus | periapical |
+|---|---|---|---|---|---|
+| Baseline, 30 epochs, 1280px | `runs/detect/train9` | 0.384 | 0.230 | 0.704 | 0.228 |
+| Phase 2b fine-tune, 31 epochs, 1024px | `runs/detect/fast` | 0.488 | 0.325 | 0.737 | 0.401 |
+
+Scored on the validation set, which also picked the best epoch. There is no
+held-out test set yet, so treat these as optimistic. Details in Changelog.md.
+
 ## Hardware constraints (local RTX 5060, 8 GB, Windows)
 
 - `workers=0`: extra data-loading processes each reload PyTorch and CUDA and
@@ -58,4 +68,5 @@ Changelog.md explains why each number was chosen.
 | 2026-12-06 | One run should fit overnight (8 h) | Your time budget; enforced with `time=8`. |
 | 2026-12-06 | Merged PR 7 (baseline results) before this work | So the new training builds on the documented baseline. |
 | 2026-12-06 | Fine-tune on a subsampled, oversampled list | Baseline took 22.7 h; 65% of images were empty. See Changelog.md. |
+| 2026-12-11 | Recorded the Phase 2b results (mAP50 0.488) | The run finished 2026-12-08 but was undocumented. Caveat: no test set. |
 | 2026-12-06 | Keep the validation set unchanged | New mAP stays comparable with the 0.38 baseline. |
