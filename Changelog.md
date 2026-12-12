@@ -2,6 +2,104 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Content-based duplicate count
+
+`python dedupe.py` groups files that share a name before `.rf.` or have matching
+pixels (64x64 grayscale, mean difference under 3), and merges boxes across
+pixel-identical files (same class, IoU over 0.5, counted once). It only reads the
+dataset; groups go to `dataset/groups.json`.
+
+- 29,511 files are **7,052 unique originals**: 5,908 X-rays and 1,144 photos.
+- 5,424 of the 5,908 X-rays are in both `dental-xray-analysis-zfuqf` and
+  `kaggle-periapical`, so these are one set of scans, not two sources.
+- **Caries: 1,215 X-rays** (2,880 files). Periapical: 1,029 X-rays
+  (4,614 files). Calculus: 1,143 photos (3,839 files), no X-rays.
+- **1,177 of the 1,215 caries X-rays also appear as a copy with no caries
+  label** (the Kaggle export has no caries class). Training was told the same
+  tooth was both decayed and healthy. This very likely explains much of the poor
+  caries score, though only a new run can show how much.
+
+`split.py` does not use these groups yet, and merged labels are not written to
+disk. Both are needed before another run.
+
+## 2026-12-11 — Phase 3 test split is NOT clean (found after scoring)
+
+Grouping by file name was not enough. Comparing every test image with every
+training image (16x16 grayscale, mean absolute difference under 8 of 255),
+**2,226 of 3,060 test images (73%) have a near-identical training image**
+(2,156 under 2). Visual checks of a few pairs confirm they are the same picture.
+
+- `kaggle-periapical` and `dental-xray-analysis-zfuqf` contain the same X-rays
+  under different prefixes: 988 of 1,390 zfuqf and 976+ of 1,267 kaggle test
+  images have a twin in train from the other source.
+- The calculus sources contain the same photo under different numbers
+  (e.g. 541 and 543): 184 of 237 and 70 of 166 test images.
+
+So the test figures below are inflated and **not** a held-out result. They are
+kept as a record. Two related problems:
+
+- The calculus sources are **intraoral colour photographs, not X-rays**. The
+  calculus score says nothing about panoramic X-ray performance.
+- The same X-ray can carry different labels in the two sources, so training may
+  have been told a lesion is background. This is a possible reason for the poor
+  caries score; not yet verified.
+
+A fix needs grouping by image content (perceptual hash) and merging the labels
+of duplicate X-rays, then a new run.
+
+## 2026-12-11 — Phase 3 test results
+
+Held-out test split (3,060 images, 4,516 boxes), scored once with
+`python evaluate_test.py`:
+
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| all | 0.524 | 0.510 | **0.446** | 0.244 |
+| caries | 0.231 | 0.312 | 0.119 | 0.041 |
+| calculus | 0.859 | 0.802 | 0.872 | 0.507 |
+| periapical_lesion | 0.483 | 0.416 | 0.348 | 0.184 |
+
+**Departure from the protocol.** The PC restarted during training, so the run
+stopped after 23 epochs (about 6.6 of the 8 hours; about 25 were expected).
+The decision to score `best.pt` from epoch 23 rather than resume was made before
+the test set was looked at. Validation mAP50 was 0.463 and still rising.
+
+**Reading the numbers.** Calculus is strong. Caries is poor (mAP50 0.119):
+most lesions are missed and most caries detections are wrong, so this model is
+not usable for caries. The Phase 2 caries figure (0.325) came from leaked data
+and is not comparable. This run cannot show whether 3x oversampling helped,
+because there is no clean run without it to compare against.
+
+Weights: `runs/detect/clean/weights/best.pt` (local, not committed or released).
+
+## 2026-12-11 — Phase 3 protocol (declared BEFORE training)
+
+**Why.** Phase 2 numbers are inflated by train/val leakage (see below). Goal: a
+trustworthy score, plus better caries recall.
+
+**Protocol (fixed now; changing it after seeing results invalidates the run).**
+
+1. **Re-split by original image.** `python split.py` pools old train+val, groups files
+   by the name before `.rf.`, and assigns each group to train/val/test (80/10/10)
+   by an MD5 hash of that name. No original appears in two splits. Counts
+   (images): train 23,580 / val 2,871 / test 3,060. Test contains 329 caries,
+   403 calculus and 491 periapical images.
+2. **Start from pretrained `yolov8m.pt` (COCO).** Phase 2 weights saw the new
+   val/test images, so they cannot be reused.
+3. **Caries weighting = oversampling.** Caries images are listed 3 times per
+   epoch (was 2). Ultralytics has no per-class loss weights; this is the
+   substitute. The old special case for periapical is dropped because the Kaggle
+   periapical source now appears in val and test. 10% of empty images kept.
+   Train list: 14,357 entries.
+4. **Settings.** imgsz 1024, batch 4, workers 0, `time=8` hours, patience 20.
+   Expect only about 25 epochs from pretrained COCO in 8 hours.
+5. **Checkpoint choice** uses val mAP50 (`best.pt`). The **test split is scored
+   once** with `python evaluate_test.py` after training, and never used to tune.
+6. **Reported:** test mAP50 (primary), mAP50-95, precision and recall, per class
+   and overall. Caries recall is the figure to watch (Phase 2: 0.32, inflated).
+7. **Success is not a target number.** Whatever the test score is gets
+   recorded as is.
+
 ## 2026-12-11 — Phase 2b results (recorded after the fact)
 
 The Phase 2b run (`python train.py`, output in `runs/detect/fast`) finished on

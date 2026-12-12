@@ -1,74 +1,65 @@
-"""Phase 2b training: fine-tune the baseline on a smaller, rebalanced image list.
+"""Phase 3 clean retrain: pretrained YOLOv8m on the leak-free split, caries oversampled x3.
 
-Run with:  python train.py
-See Changelog.md and overview_architecture.md for why each setting is what it is.
+Run:  python split.py   (once, builds dataset/split_*.txt)
+      python train.py
+      python evaluate_test.py   (once, after training)
+The protocol is declared in Changelog.md (2026-12-11, Phase 3) before the run.
 """
 import random
 from pathlib import Path
 
+from split import label_path
+
 DATASET = Path("dataset")
-BASELINE_WEIGHTS = "runs/detect/train9/weights/best.pt"  # the 30-epoch, mAP50 0.38 run
-KEEP_EMPTY = 0.10  # keep 10% of images that have no boxes, so the model still sees "nothing here"
-CARIES, PERIAPICAL = 0, 2
-PERIAPICAL_VAL_SOURCE = "dental-xray-analysis-zfuqf"  # the only periapical source that is also in val
+PRETRAINED = "yolov8m.pt"  # COCO weights: Phase 2 weights have seen the new val/test images
+KEEP_EMPTY = 0.10  # keep 10% of images with no boxes so the model still sees "nothing here"
+CARIES = 0
+CARIES_COPIES = 3  # caries images listed 3 times per epoch (oversampling = class weighting)
 
 
-def build_train_list(images_dir, labels_dir, keep_empty=KEEP_EMPTY, seed=0):
-    """Return the list of training image paths, one line per time the model should see it.
-
-    - Every image with at least one box is kept.
-    - Only `keep_empty` of the empty (background) images are kept.
-    - Caries images, and periapical images from the source that val uses, are listed twice
-      (oversampling: the model sees them twice per epoch).
-    """
-    rng = random.Random(seed)  # fixed seed -> the same list every run, so runs are comparable
+def build_train_list(images, keep_empty=KEEP_EMPTY, caries_copies=CARIES_COPIES, seed=0):
+    """Image paths for one epoch. Fixed seed -> same list every run."""
+    rng = random.Random(seed)
     out = []
-    for img in sorted(Path(images_dir).iterdir()):
-        label = Path(labels_dir) / (img.stem + ".txt")
+    for img in images:
+        label = label_path(img)
         lines = label.read_text().split("\n") if label.exists() else []
         classes = {int(l.split()[0]) for l in lines if l.strip()}
         if not classes:
             if rng.random() < keep_empty:
                 out.append(img)
             continue
-        out.append(img)
-        weak = CARIES in classes or (
-            PERIAPICAL in classes and img.name.startswith(PERIAPICAL_VAL_SOURCE)
-        )
-        if weak:
-            out.append(img)  # ponytail: plain 2x duplicate; tune the multiplier if one class overfits
-    return [str(p.resolve()) for p in out]
+        out.extend([img] * (caries_copies if CARIES in classes else 1))
+    return [str(p) for p in out]
+
+
+def read_list(name):
+    return [Path(p) for p in (DATASET / f"split_{name}.txt").read_text().split()]
 
 
 if __name__ == "__main__":
     # guard required: DataLoader workers re-import this file with spawn (default on Windows)
     from ultralytics import YOLO
 
-    train_list = build_train_list(DATASET / "images/train", DATASET / "labels/train")
-    (DATASET / "train_fast.txt").write_text("\n".join(train_list) + "\n")
-    # A separate yaml so data.yaml (used by the baseline and prepare_data.py) stays untouched.
-    # val is identical to the baseline's, so the new mAP is directly comparable to 0.38.
-    (DATASET / "fast.yaml").write_text(
+    train_list = build_train_list(read_list("train"))
+    (DATASET / "clean_train.txt").write_text("\n".join(train_list) + "\n")
+    (DATASET / "clean.yaml").write_text(
         f"path: {DATASET.resolve().as_posix()}\n"
-        "train: train_fast.txt\n"
-        "val: images/val\n"
+        "train: clean_train.txt\n"
+        "val: split_val.txt\n"
+        "test: split_test.txt\n"  # declared here, only read by evaluate_test.py
         "nc: 3\n"
         "names: [caries, calculus, periapical_lesion]\n"
     )
-    print(f"train list: {len(train_list)} entries (was 24548 images)")
-
-    # Fine-tune (start from the baseline's learned weights), NOT resume=True:
-    # resume would reload the old 1280px / full-data settings.
-    model = YOLO(BASELINE_WEIGHTS)
-    model.train(
-        data=str(DATASET / "fast.yaml"),
-        imgsz=1024,  # most images are 800x800 or 640x640, so 1280 was upscaling them; ~36% fewer pixels
-        batch=4,  # measured at 1024: 4 uses ~4.3 GB at 15 img/s; 8 hits 7.8 GB, spills to shared memory
-                  # and runs ~7x slower. Set directly, don't let autobatch cascade (it fragments on OOM)
-        workers=0,  # any >0 spawn workers exhausted the Windows paging file reloading torch+CUDA per worker
-        cache="disk",  # decode each JPEG once into a .npy (~20 GB, gitignored); first epoch is slower
-        time=8,  # hard stop after 8 hours (overnight), whatever epoch it is on
-        epochs=40,  # upper bound; `time` and `patience` usually end it first
-        patience=10,  # stop if val mAP hasn't improved for 10 epochs
-        name="fast",  # results go to runs/detect/fast*
+    print(f"train list: {len(train_list)} entries")
+    YOLO(PRETRAINED).train(
+        data=str(DATASET / "clean.yaml"),
+        imgsz=1024,
+        batch=4,  # 8 GB GPU: batch 8 at 1024 spills to shared memory and runs ~7x slower
+        workers=0,  # Windows paging file
+        cache="disk",
+        time=8,  # hours; ultralytics also stretches the LR schedule to fit this budget
+        epochs=100,  # upper bound, `time` ends it first
+        patience=20,
+        name="clean",
     )
