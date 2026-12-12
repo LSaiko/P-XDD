@@ -2,8 +2,8 @@
 from ultralytics import YOLO
 
 if __name__ == "__main__":
-    m = YOLO("runs/detect/xray/weights/best.pt")
-    r = m.val(data="dataset_xray/data.yaml", split="test", imgsz=1024, batch=4, workers=0, name="xray_test")
+    m = YOLO("runs/detect/xray_fixed/weights/best.pt")
+    r = m.val(data="dataset_xray/data.yaml", split="test", imgsz=1024, batch=4, workers=0, name="xray_fixed_test")
     print("TEST mAP50", round(r.box.map50, 3), "mAP50-95", round(r.box.map, 3))
     for i, n in r.names.items():
         p, rc, m50, m5095 = r.box.class_result(i)

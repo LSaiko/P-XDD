@@ -3,6 +3,7 @@ __pycache__/
 dataset/
 dataset_raw/
 dataset_xray/
+dataset/labels_before_fix/
 runs/
 *.pt
 !models/.gitkeep

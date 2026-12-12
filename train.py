@@ -50,5 +50,5 @@ if __name__ == "__main__":
         time=8,  # hours; ultralytics also stretches the LR schedule to fit this budget
         epochs=100,  # upper bound, `time` ends it first
         patience=20,
-        name="xray",
+        name="xray_fixed",
     )

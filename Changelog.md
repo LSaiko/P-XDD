@@ -2,6 +2,22 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-12 — Phase 5 protocol (declared BEFORE training)
+
+**Change.** `prepare_data.py` now drops 4-number lines in segmentation exports
+(2-point outlines). Labels rebuilt from `dataset_raw/`. Oversized boxes in the
+X-ray set went from 584 to 1 (caries) and 75 to 0 (periapical). Boxes now:
+4,168 caries, 2,936 periapical.
+
+Everything else is as in Phase 4: same images in each split (4,603 / 579 / 609),
+COCO `yolov8m.pt` start, imgsz 1024, batch 4, `time=8`, patience 20, caries x3,
+checkpoint chosen on val, test scored once with `python evaluate_test.py`.
+
+The test **labels** changed too, so the Phase 5 test score is not directly
+comparable with Phase 4's 0.247. For a like-for-like comparison, the Phase 4
+and Phase 5 weights will both be scored on the corrected **val** labels.
+This is also the second model scored on these test images.
+
 ## 2026-12-12 — Label audit
 
 Looked at missed lesions on the **validation** set (test set not used).
