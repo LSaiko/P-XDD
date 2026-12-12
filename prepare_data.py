@@ -73,8 +73,18 @@ def class_name_map(dataset_dir):
     return {i: target_by_name.get(_normalize(name)) for i, name in enumerate(names)}
 
 
+def is_segmentation(dataset_dir):
+    """True if most label lines are polygons. In such an export a 4-number line is a
+    2-point outline (no area), not a cx,cy,w,h box."""
+    lengths = [len(line.split()) - 1
+               for f in dataset_dir.glob("*/labels/*.txt")
+               for line in f.read_text().splitlines() if line.strip()]
+    return sum(n > 4 for n in lengths) > len(lengths) / 2
+
+
 def remap_and_copy(dataset_dir, counts):
     id_map = class_name_map(dataset_dir)
+    segmentation = is_segmentation(dataset_dir)
     for split, out_split in SPLIT_MAP.items():
         img_dir = dataset_dir / split / "images"
         lbl_dir = dataset_dir / split / "labels"
@@ -97,7 +107,7 @@ def remap_and_copy(dataset_dir, counts):
                         continue
                     old_id = int(parts[0])
                     new_id = id_map.get(old_id)
-                    if new_id is None:
+                    if new_id is None or (segmentation and len(parts) == 5):
                         continue
                     cx, cy, w, h = to_bbox(parts[1:])
                     kept_lines.append(f"{new_id} {cx} {cy} {w} {h}")

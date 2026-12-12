@@ -64,6 +64,11 @@ another name), so this is not a real held-out score. See Changelog.md. The table
 `dedupe.py` groups files by original name and pixel content: 29,511 files are
 7,052 originals. The two X-ray sources are almost entirely the same scans.
 
+## Current results (Phase 4)
+
+X-ray only, caries and periapical, deduplicated: test mAP50 0.247 (caries 0.366,
+periapical 0.128). Older tables above include duplicate images and are not valid.
+
 ## Hardware constraints (local RTX 5060, 8 GB, Windows)
 
 - `workers=0`: extra data-loading processes each reload PyTorch and CUDA and

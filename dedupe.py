@@ -19,6 +19,15 @@ NAMES = ["caries", "calculus", "periapical_lesion"]
 MAX_DIFF = 3.0  # mean grey-level difference (0-255) at 64x64 to call two files the same picture
 
 
+def file_key(name):
+    """Name that identifies the original: X-ray ids are shared by zfuqf and kaggle."""
+    base = base_name(name)
+    src, _, rest = base.partition("_")
+    if "calculus" in src:
+        return base
+    return "xray_" + rest.removeprefix("truth-perrh_")
+
+
 def find(parent, i):
     while parent[i] != i:
         parent[i] = parent[parent[i]]
@@ -53,7 +62,8 @@ def merge_boxes(box_lists):
     return out
 
 
-def main():
+def group_images():
+    """Return (paths, groups {id: [index]}, twins [(i, j)]) for every image in train+val."""
     paths = sorted(p for s in ("train", "val") for p in (DATASET / "images" / s).glob("*.jpg"))
     small = np.stack([np.asarray(Image.open(p).convert("L").resize((64, 64)), np.float32) for p in paths])
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -75,23 +85,31 @@ def main():
     parent = list(range(len(paths)))
     first = {}
     for idx, p in enumerate(paths):
-        parent[find(parent, idx)] = find(parent, first.setdefault(base_name(p.name), idx))
+        parent[find(parent, idx)] = find(parent, first.setdefault(file_key(p.name), idx))
     for a, b in twins:
         parent[find(parent, a)] = find(parent, b)
     groups = defaultdict(list)
     for idx in range(len(paths)):
         groups[find(parent, idx)].append(idx)
 
+    return paths, groups, twins
+
+
+def merged_labels(paths, twins):
+    """Boxes per file, merged with the boxes of its pixel-identical twins."""
     boxes = [read_boxes(p) for p in paths]
     nbrs = defaultdict(list)
-    conflicts = 0
     for a, b in twins:
         nbrs[a].append(b)
         nbrs[b].append(a)
-        if len({paths[a].name.split("_")[0], paths[b].name.split("_")[0]}) == 2:
-            conflicts += sorted(x[0] for x in boxes[a]) != sorted(x[0] for x in boxes[b])
-    merged = [merge_boxes([boxes[i]] + [boxes[j] for j in nbrs[i]]) for i in range(len(paths))]
+    return boxes, [merge_boxes([boxes[i]] + [boxes[j] for j in nbrs[i]]) for i in range(len(paths))]
 
+
+def main():
+    paths, groups, twins = group_images()
+    boxes, merged = merged_labels(paths, twins)
+    conflicts = sum(sorted(x[0] for x in boxes[a]) != sorted(x[0] for x in boxes[b])
+                    for a, b in twins if paths[a].name.split("_")[0] != paths[b].name.split("_")[0])
     originals, instances = Counter(), Counter()
     for members in groups.values():
         src = "photos" if "calculus" in paths[members[0]].name.split("_")[0] else "xray"

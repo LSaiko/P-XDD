@@ -2,6 +2,78 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-12 — Phase 5 protocol (declared BEFORE training)
+
+**Change.** `prepare_data.py` now drops 4-number lines in segmentation exports
+(2-point outlines). Labels rebuilt from `dataset_raw/`. Oversized boxes in the
+X-ray set went from 584 to 1 (caries) and 75 to 0 (periapical). Boxes now:
+4,168 caries, 2,936 periapical.
+
+Everything else is as in Phase 4: same images in each split (4,603 / 579 / 609),
+COCO `yolov8m.pt` start, imgsz 1024, batch 4, `time=8`, patience 20, caries x3,
+checkpoint chosen on val, test scored once with `python evaluate_test.py`.
+
+The test **labels** changed too, so the Phase 5 test score is not directly
+comparable with Phase 4's 0.247. For a like-for-like comparison, the Phase 4
+and Phase 5 weights will both be scored on the corrected **val** labels.
+This is also the second model scored on these test images.
+
+## 2026-12-12 — Label audit
+
+Looked at missed lesions on the **validation** set (test set not used).
+
+- **Bug in `prepare_data.py`.** `dental-xray-analysis-zfuqf` is a segmentation
+  export, and some outlines have only 2 points (no area). `to_bbox` reads their
+  4 numbers as a box, so an x,y position becomes a width and height. That
+  affects 1,262 caries and 369 periapical raw labels. In the built dataset 584
+  of 5,016 caries boxes and 75 of 3,264 periapical boxes are wider or taller
+  than a quarter of the image. Not fixed yet.
+- **Overlapping periapical boxes.** 390 periapical boxes contain another one,
+  probably the two exports annotating one spot differently.
+- **Misses on val** (confidence 0.25, IoU 0.5): caries 423 of 591, periapical
+  323 of 345. In a random sample of missed periapical boxes, several show no
+  clear lesion to a non-specialist. A dentist would need to confirm that.
+
+## 2026-12-12 — Phase 4 test results
+
+Held-out test split (609 X-rays), scored once, following the protocol below.
+Training stopped early after 37 epochs (4.2 hours; no val improvement for 20
+epochs); `best.pt` is epoch 17.
+
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| all | 0.416 | 0.248 | **0.247** | 0.089 |
+| caries | 0.452 | 0.367 | 0.366 | 0.138 |
+| periapical_lesion | 0.380 | 0.129 | 0.128 | 0.040 |
+
+This is the first P-XDD score without known train/test duplicates. It is low:
+about 6 in 10 caries lesions and 9 in 10 periapical lesions are missed. It is not
+comparable with earlier numbers (different data and classes).
+
+## 2026-12-11 — Phase 4 protocol (declared BEFORE training)
+
+**Scope change.** The model now detects **caries and periapical lesions** on
+X-rays only. Calculus is dropped: its sources are colour photographs.
+
+1. **Data.** `python build_xray.py` keeps one image per original X-ray, merging
+   boxes from pixel-identical copies (same class, IoU over 0.5). 1,144 photo
+   originals dropped, and 117 X-rays that have no `zfuqf` file, because their
+   caries status is unknown.
+2. **Split** 80/10/10, by patient where the file name carries one, else by
+   original. Images: train 4,603 / val 579 / test 609. With caries: 964 / 131 /
+   120. With periapical: 792 / 92 / 110.
+3. **Leak check done before training** (64x64 grayscale, nearest training image):
+   no val or test image is within 5 grey levels of one; 1 val and 2 test are
+   within 8.
+4. **Training.** Start from COCO `yolov8m.pt`, imgsz 1024, batch 4, `time=8`,
+   patience 20. Caries images listed 3 times; all empty images kept.
+5. **Checkpoint** chosen on val. **Test scored once** with
+   `python evaluate_test.py`, never used to tune. If the run is interrupted,
+   resume or score is decided before the test set is looked at.
+6. **Reported:** test mAP50 (primary), mAP50-95, precision, recall, per class.
+7. **Limits.** One clinic-style source, so this says little about other
+   machines. Repeat patients are only detectable where names are in file names.
+
 ## 2026-12-11 — Content-based duplicate count
 
 `python dedupe.py` groups files that share a name before `.rf.` or have matching

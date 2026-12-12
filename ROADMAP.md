@@ -27,6 +27,9 @@ full debugging trail if it acts up again).
 (see Changelog.md). Biggest remaining gap: caries recall 0.32. No held-out
 test set yet.
 
+**Phase 4 (2026-12-12):** deduplicated X-ray data, test mAP50 0.247.
+**Next:** check label quality (especially periapical) before more GPU time.
+
 **Phase 3 (2026-12-11):** retrain from COCO, test mAP50 0.446, but the split
 still leaked (see Changelog.md).
 **Next:** dedupe by image content and merge duplicate labels, decide whether
