@@ -2,6 +2,31 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Phase 3 test results
+
+Held-out test split (3,060 images, 4,516 boxes), scored once with
+`python evaluate_test.py`:
+
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| all | 0.524 | 0.510 | **0.446** | 0.244 |
+| caries | 0.231 | 0.312 | 0.119 | 0.041 |
+| calculus | 0.859 | 0.802 | 0.872 | 0.507 |
+| periapical_lesion | 0.483 | 0.416 | 0.348 | 0.184 |
+
+**Departure from the protocol.** The PC restarted during training, so the run
+stopped after 23 epochs (about 6.6 of the 8 hours; about 25 were expected).
+The decision to score `best.pt` from epoch 23 rather than resume was made before
+the test set was looked at. Validation mAP50 was 0.463 and still rising.
+
+**Reading the numbers.** Calculus is strong. Caries is poor (mAP50 0.119):
+most lesions are missed and most caries detections are wrong, so this model is
+not usable for caries. The Phase 2 caries figure (0.325) came from leaked data
+and is not comparable. This run cannot show whether 3x oversampling helped,
+because there is no clean run without it to compare against.
+
+Weights: `runs/detect/clean/weights/best.pt` (local, not committed or released).
+
 ## 2026-12-11 — Phase 3 protocol (declared BEFORE training)
 
 **Why.** Phase 2 numbers are inflated by train/val leakage (see below). Goal: a

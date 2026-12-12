@@ -7,18 +7,20 @@ YOLOv8-based detector for **caries**, **calculus**, and **periapical lesions**
 in dental panoramic X-rays, served over a FastAPI endpoint with CLAHE
 preprocessing, plus a Gradio demo.
 
-**Status: in progress.** Trained locally on an RTX 5060, but weights are not
+**Status: in progress.** Trained locally on an RTX 5060; weights are not
 committed (`*.pt` is git-ignored), so `/predict` needs a `models/best.pt` you
-supply. Current best model, scored on the validation set. **Caries and periapical
-scores are inflated** (about half of the validation images are copies of training
-images); only calculus is trustworthy. See Changelog.md:
+supply. Results on a held-out test split (no original image shared with
+training), YOLOv8m, 23 epochs:
 
-| Class | mAP50 |
-|---|---|
-| all | 0.488 |
-| caries | 0.325 |
-| calculus | 0.737 |
-| periapical_lesion | 0.401 |
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| all | 0.524 | 0.510 | **0.446** | 0.244 |
+| caries | 0.231 | 0.312 | 0.119 | 0.041 |
+| calculus | 0.859 | 0.802 | 0.872 | 0.507 |
+| periapical_lesion | 0.483 | 0.416 | 0.348 | 0.184 |
+
+Caries detection is not yet usable. Earlier, higher validation scores were
+inflated by train/validation leakage.
 
 Full history in [Changelog.md](Changelog.md); next steps in [ROADMAP.md](ROADMAP.md).
 
@@ -64,7 +66,9 @@ licenses, and citations.
 ## Training
 
 ```bash
+python split.py          # leak-free train/val/test lists
 python train.py
+python evaluate_test.py  # once, after training
 ```
 
 ## Demo

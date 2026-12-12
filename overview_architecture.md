@@ -51,6 +51,13 @@ Changelog.md explains why each number was chosen.
 Scored on the validation set, which also picked the best epoch. There is no
 held-out test set yet, so treat these as optimistic. Details in Changelog.md.
 
+## Clean split results (Phase 3)
+
+`split.py` assigns all augmented copies of one original X-ray to the same split.
+`train.py` starts from COCO `yolov8m.pt`; `evaluate_test.py` scores the test split.
+Test mAP50 0.446 (caries 0.119, calculus 0.872, periapical 0.348) after 23
+epochs. The table above is from the older, leaked split.
+
 ## Hardware constraints (local RTX 5060, 8 GB, Windows)
 
 - `workers=0`: extra data-loading processes each reload PyTorch and CUDA and
@@ -69,4 +76,6 @@ held-out test set yet, so treat these as optimistic. Details in Changelog.md.
 | 2026-12-06 | Merged PR 7 (baseline results) before this work | So the new training builds on the documented baseline. |
 | 2026-12-06 | Fine-tune on a subsampled, oversampled list | Baseline took 22.7 h; 65% of images were empty. See Changelog.md. |
 | 2026-12-11 | Recorded the Phase 2b results (mAP50 0.488) | The run finished 2026-12-08 but was undocumented. Caveat: no test set. |
+| 2026-12-11 | Re-split by original image and retrain from COCO | 54% of old validation images were copies of training images. |
+| 2026-12-11 | Score epoch 23 instead of resuming | PC restart interrupted the run; decided before seeing test scores. |
 | 2026-12-06 | Keep the validation set unchanged | New mAP stays comparable with the 0.38 baseline. |
