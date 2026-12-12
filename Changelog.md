@@ -2,6 +2,22 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-12 — Label audit
+
+Looked at missed lesions on the **validation** set (test set not used).
+
+- **Bug in `prepare_data.py`.** `dental-xray-analysis-zfuqf` is a segmentation
+  export, and some outlines have only 2 points (no area). `to_bbox` reads their
+  4 numbers as a box, so an x,y position becomes a width and height. That
+  affects 1,262 caries and 369 periapical raw labels. In the built dataset 584
+  of 5,016 caries boxes and 75 of 3,264 periapical boxes are wider or taller
+  than a quarter of the image. Not fixed yet.
+- **Overlapping periapical boxes.** 390 periapical boxes contain another one,
+  probably the two exports annotating one spot differently.
+- **Misses on val** (confidence 0.25, IoU 0.5): caries 423 of 591, periapical
+  323 of 345. In a random sample of missed periapical boxes, several show no
+  clear lesion to a non-specialist. A dentist would need to confirm that.
+
 ## 2026-12-12 — Phase 4 test results
 
 Held-out test split (609 X-rays), scored once, following the protocol below.
