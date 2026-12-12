@@ -2,6 +2,31 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Phase 3 test split is NOT clean (found after scoring)
+
+Grouping by file name was not enough. Comparing every test image with every
+training image (16x16 grayscale, mean absolute difference under 8 of 255),
+**2,226 of 3,060 test images (73%) have a near-identical training image**
+(2,156 under 2). Visual checks of a few pairs confirm they are the same picture.
+
+- `kaggle-periapical` and `dental-xray-analysis-zfuqf` contain the same X-rays
+  under different prefixes: 988 of 1,390 zfuqf and 976+ of 1,267 kaggle test
+  images have a twin in train from the other source.
+- The calculus sources contain the same photo under different numbers
+  (e.g. 541 and 543): 184 of 237 and 70 of 166 test images.
+
+So the test figures below are inflated and **not** a held-out result. They are
+kept as a record. Two related problems:
+
+- The calculus sources are **intraoral colour photographs, not X-rays**. The
+  calculus score says nothing about panoramic X-ray performance.
+- The same X-ray can carry different labels in the two sources, so training may
+  have been told a lesion is background. This is a possible reason for the poor
+  caries score; not yet verified.
+
+A fix needs grouping by image content (perceptual hash) and merging the labels
+of duplicate X-rays, then a new run.
+
 ## 2026-12-11 — Phase 3 test results
 
 Held-out test split (3,060 images, 4,516 boxes), scored once with

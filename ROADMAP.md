@@ -27,9 +27,11 @@ full debugging trail if it acts up again).
 (see Changelog.md). Biggest remaining gap: caries recall 0.32. No held-out
 test set yet.
 
-**Phase 3 (2026-12-11):** clean split, retrain from COCO: test mAP50 0.446.
-**Next:** caries (test mAP50 0.119). Start by inspecting caries labels and
-missed detections before spending more GPU time.
+**Phase 3 (2026-12-11):** retrain from COCO, test mAP50 0.446, but the split
+still leaked (see Changelog.md).
+**Next:** dedupe by image content and merge duplicate labels, decide whether
+calculus photos belong in an X-ray model, then check caries labels. No more GPU
+time before that.
 
 **Next when resuming (written before Phase 2b):** re-run longer (closer to the original 100 epochs)
 now that the pipeline's proven sound, and look at why caries/periapical

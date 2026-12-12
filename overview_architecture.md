@@ -56,7 +56,8 @@ held-out test set yet, so treat these as optimistic. Details in Changelog.md.
 `split.py` assigns all augmented copies of one original X-ray to the same split.
 `train.py` starts from COCO `yolov8m.pt`; `evaluate_test.py` scores the test split.
 Test mAP50 0.446 (caries 0.119, calculus 0.872, periapical 0.348) after 23
-epochs. The table above is from the older, leaked split.
+epochs, but **73% of test images duplicate training images** (same picture under
+another name), so this is not a real held-out score. See Changelog.md. The table above is from the older, leaked split.
 
 ## Hardware constraints (local RTX 5060, 8 GB, Windows)
 
