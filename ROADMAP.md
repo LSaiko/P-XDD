@@ -27,8 +27,10 @@ full debugging trail if it acts up again).
 (see Changelog.md). Biggest remaining gap: caries recall 0.32. No held-out
 test set yet.
 
+**Phase 5 (2026-12-12):** label bug fixed, test mAP50 0.255. Further gains need
+better periapical labels or data, not more GPU hours.
+
 **Phase 4 (2026-12-12):** deduplicated X-ray data, test mAP50 0.247.
-**Next:** check label quality (especially periapical) before more GPU time.
 
 **Phase 3 (2026-12-11):** retrain from COCO, test mAP50 0.446, but the split
 still leaked (see Changelog.md).

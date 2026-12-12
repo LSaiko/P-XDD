@@ -66,8 +66,8 @@ another name), so this is not a real held-out score. See Changelog.md. The table
 
 ## Current results (Phase 4)
 
-X-ray only, caries and periapical, deduplicated: test mAP50 0.247 (caries 0.366,
-periapical 0.128). Older tables above include duplicate images and are not valid.
+X-ray only, caries and periapical, deduplicated: test mAP50 0.255 (caries 0.372,
+periapical 0.138) after fixing 2-point outlines read as boxes. Older tables above include duplicate images and are not valid.
 
 ## Hardware constraints (local RTX 5060, 8 GB, Windows)
 

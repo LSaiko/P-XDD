@@ -14,9 +14,9 @@ duplicates in training (YOLOv8m):
 
 | Class | Precision | Recall | mAP50 | mAP50-95 |
 |---|---|---|---|---|
-| all | 0.416 | 0.248 | **0.247** | 0.089 |
-| caries | 0.452 | 0.367 | 0.366 | 0.138 |
-| periapical_lesion | 0.380 | 0.129 | 0.128 | 0.040 |
+| caries | 0.463 | 0.443 | 0.372 | 0.139 |
+| periapical_lesion | 0.341 | 0.164 | 0.138 | 0.042 |
+| **all (mAP50)** | | | **0.255** | 0.091 |
 
 Earlier, higher scores came from duplicate images in both training and testing.
 Weights are not committed (`*.pt` is git-ignored); `/predict` needs a

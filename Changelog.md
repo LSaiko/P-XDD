@@ -2,6 +2,28 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-12 — Phase 5 results (corrected labels)
+
+Test split, scored once. Training stopped early after 50 epochs (5.65 hours);
+`best.pt` is epoch 30.
+
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| caries | 0.463 | 0.443 | 0.372 | 0.139 |
+| periapical_lesion | 0.341 | 0.164 | 0.138 | 0.042 |
+| **all (mAP50)** | | | **0.255** | 0.091 |
+
+Like-for-like on the corrected **val** labels:
+
+| Weights | mAP50 all | caries mAP50 / recall | periapical mAP50 / recall |
+|---|---|---|---|
+| Phase 4 | 0.252 | 0.389 / 0.416 | 0.115 / 0.090 |
+| Phase 5 | 0.259 | 0.418 / 0.482 | 0.100 / 0.144 |
+
+The label fix gave a small caries gain. Periapical did not clearly change. One run
+of each, so differences this small could be noise. Weights:
+`runs/detect/xray_fixed/weights/best.pt` (local).
+
 ## 2026-12-12 — Phase 5 protocol (declared BEFORE training)
 
 **Change.** `prepare_data.py` now drops 4-number lines in segmentation exports
