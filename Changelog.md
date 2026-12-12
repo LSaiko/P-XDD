@@ -2,6 +2,26 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Content-based duplicate count
+
+`python dedupe.py` groups files that share a name before `.rf.` or have matching
+pixels (64x64 grayscale, mean difference under 3), and merges boxes across
+pixel-identical files (same class, IoU over 0.5, counted once). It only reads the
+dataset; groups go to `dataset/groups.json`.
+
+- 29,511 files are **7,052 unique originals**: 5,908 X-rays and 1,144 photos.
+- 5,424 of the 5,908 X-rays are in both `dental-xray-analysis-zfuqf` and
+  `kaggle-periapical`, so these are one set of scans, not two sources.
+- **Caries: 1,215 X-rays** (2,880 files). Periapical: 1,029 X-rays
+  (4,614 files). Calculus: 1,143 photos (3,839 files), no X-rays.
+- **1,177 of the 1,215 caries X-rays also appear as a copy with no caries
+  label** (the Kaggle export has no caries class). Training was told the same
+  tooth was both decayed and healthy. This very likely explains much of the poor
+  caries score, though only a new run can show how much.
+
+`split.py` does not use these groups yet, and merged labels are not written to
+disk. Both are needed before another run.
+
 ## 2026-12-11 — Phase 3 test split is NOT clean (found after scoring)
 
 Grouping by file name was not enough. Comparing every test image with every

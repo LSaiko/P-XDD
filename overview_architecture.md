@@ -59,6 +59,11 @@ Test mAP50 0.446 (caries 0.119, calculus 0.872, periapical 0.348) after 23
 epochs, but **73% of test images duplicate training images** (same picture under
 another name), so this is not a real held-out score. See Changelog.md. The table above is from the older, leaked split.
 
+## Duplicates
+
+`dedupe.py` groups files by original name and pixel content: 29,511 files are
+7,052 originals. The two X-ray sources are almost entirely the same scans.
+
 ## Hardware constraints (local RTX 5060, 8 GB, Windows)
 
 - `workers=0`: extra data-loading processes each reload PyTorch and CUDA and
