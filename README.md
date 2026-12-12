@@ -58,7 +58,7 @@ licenses, and citations.
 ## Training
 
 ```bash
-python split.py          # leak-free train/val/test lists
+python build_xray.py     # deduplicated X-ray dataset (caries, periapical)
 python train.py
 python evaluate_test.py  # once, after training
 ```

@@ -2,6 +2,30 @@
 
 Each entry says what changed, why, and how to use it. Newest first.
 
+## 2026-12-11 — Phase 4 protocol (declared BEFORE training)
+
+**Scope change.** The model now detects **caries and periapical lesions** on
+X-rays only. Calculus is dropped: its sources are colour photographs.
+
+1. **Data.** `python build_xray.py` keeps one image per original X-ray, merging
+   boxes from pixel-identical copies (same class, IoU over 0.5). 1,144 photo
+   originals dropped, and 117 X-rays that have no `zfuqf` file, because their
+   caries status is unknown.
+2. **Split** 80/10/10, by patient where the file name carries one, else by
+   original. Images: train 4,603 / val 579 / test 609. With caries: 964 / 131 /
+   120. With periapical: 792 / 92 / 110.
+3. **Leak check done before training** (64x64 grayscale, nearest training image):
+   no val or test image is within 5 grey levels of one; 1 val and 2 test are
+   within 8.
+4. **Training.** Start from COCO `yolov8m.pt`, imgsz 1024, batch 4, `time=8`,
+   patience 20. Caries images listed 3 times; all empty images kept.
+5. **Checkpoint** chosen on val. **Test scored once** with
+   `python evaluate_test.py`, never used to tune. If the run is interrupted,
+   resume or score is decided before the test set is looked at.
+6. **Reported:** test mAP50 (primary), mAP50-95, precision, recall, per class.
+7. **Limits.** One clinic-style source, so this says little about other
+   machines. Repeat patients are only detectable where names are in file names.
+
 ## 2026-12-11 — Content-based duplicate count
 
 `python dedupe.py` groups files that share a name before `.rf.` or have matching
