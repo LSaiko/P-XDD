@@ -1,6 +1,14 @@
 # Changelog
 
-Each entry says what changed, why, and how to use it. Newest first.
+Each entry says what changed, why, and how to use it. Newest first. Older
+entries are left as written, including conclusions later shown to be wrong.
+
+## 2026-12-12 — Wrap-up
+
+The project is closed as a learning project. README rewritten as a case study;
+`ROADMAP.md`, `WORKFLOW.md` and the unused `data.yaml` removed; `.dockerignore`
+added so datasets and runs stay out of the image; the unused splitting script
+entry point removed.
 
 ## 2026-12-12 — Phase 5 results (corrected labels)
 

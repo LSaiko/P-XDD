@@ -139,7 +139,7 @@ def main():
     print("\nInstance counts per class:")
     for name in TARGET_CLASSES:
         n = counts[name]
-        flag = "  <-- under 100, merge into a neighbor per ROADMAP.md" if n < 100 else ""
+        flag = "  <-- under 100, consider merging it into a neighbor class" if n < 100 else ""
         print(f"  {name}: {n}{flag}")
 
 

@@ -1,4 +1,9 @@
-# Data sources (Phase 1)
+# Data sources
+
+**Known problems, found while using these (see README.md):** the two X-ray
+sources are mostly the same scans; exports contain augmented copies of one
+image; some outlines have only two points; the calculus sources are colour
+photographs, not X-rays.
 
 All CC BY 4.0 — attribution required if this project or any derived model/paper
 is published. Every source is pulled and remapped by [`prepare_data.py`](prepare_data.py).
@@ -57,19 +62,6 @@ original challenge site, since Roboflow already normalized it to YOLO format.
 
 ## Running it
 
-Needs a free Roboflow account API key (Settings -> API Keys on
-roboflow.com), not committed anywhere:
-
-```bash
-pip install roboflow
-ROBOFLOW_API_KEY=your_key python prepare_data.py
-```
-
-This downloads each source into `dataset_raw/`, remaps labels into our 3
-classes, and writes the merged result into `dataset/images/{train,val}` and
-`dataset/labels/{train,val}` — matching [`data.yaml`](data.yaml). Both
-`dataset_raw/` and `dataset/` are gitignored; re-run any time to refresh.
-
-At the end it prints instance counts per class. Per [ROADMAP.md](ROADMAP.md),
-merge any class that comes in under 100 instances into a neighbor rather than
-training on it directly — these sources shouldn't hit that, but check anyway.
+`ROBOFLOW_API_KEY=your_key python prepare_data.py` downloads each source into
+`dataset_raw/` and writes the merged result into `dataset/`. Both are
+git-ignored. `python build_xray.py` then builds the deduplicated X-ray set.
